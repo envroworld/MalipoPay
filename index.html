@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MalipoPay Collection Test</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+body{
+    background:#0f172a;
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.card{
+    width:100%;
+    max-width:400px;
+    background:#1e293b;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:24px;
+    padding:24px;
+    box-shadow:0 10px 40px rgba(0,0,0,.4);
+}
+
+.logo{
+    text-align:center;
+    margin-bottom:28px;
+}
+
+.logo h1{
+    font-size:28px;
+    font-weight:700;
+}
+
+.logo p{
+    color:#94a3b8;
+    margin-top:6px;
+}
+
+.group{
+    margin-bottom:18px;
+}
+
+label{
+    display:block;
+    margin-bottom:8px;
+    color:#cbd5e1;
+    font-size:14px;
+}
+
+input{
+    width:100%;
+    padding:16px;
+    border:none;
+    outline:none;
+    border-radius:16px;
+    background:#334155;
+    color:white;
+    font-size:16px;
+}
+
+input::placeholder{
+    color:#94a3b8;
+}
+
+button{
+    width:100%;
+    border:none;
+    border-radius:18px;
+    padding:18px;
+    font-size:16px;
+    font-weight:600;
+    background:linear-gradient(135deg,#3b82f6,#2563eb);
+    color:white;
+    cursor:pointer;
+    transition:.2s;
+}
+
+button:active{
+    transform:scale(.98);
+}
+
+.result{
+    margin-top:20px;
+    background:#0f172a;
+    padding:16px;
+    border-radius:16px;
+    font-size:13px;
+    color:#94a3b8;
+    overflow:auto;
+    max-height:250px;
+}
+
+.status{
+    margin-bottom:16px;
+    text-align:center;
+    color:#38bdf8;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+
+    <div class="logo">
+        <h1>MalipoPay</h1>
+        <p>Collection API Tester</p>
+    </div>
+
+    <div class="status" id="status">
+        Ready
+    </div>
+
+    <div class="group">
+        <label>Phone Number</label>
+        <input id="phone" placeholder="255712345678">
+    </div>
+
+    <div class="group">
+        <label>Amount (TZS)</label>
+        <input id="amount" type="number" placeholder="1000">
+    </div>
+
+    <button onclick="collect()">
+        Request Payment
+    </button>
+
+    <div class="result">
+        <pre id="result">No response yet.</pre>
+    </div>
+
+</div>
+
+<script>
+async function collect(){
+
+    document.getElementById("status").innerText = "Sending request...";
+
+    try{
+
+        const response = await fetch(
+            "https://api.malipopay.co.tz/api/v1/payment/collect",
+            {
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json",
+                    "apiToken":"mp_sk_prod_U2FsdGVkX1/4vBT9d1ITXT+46Ude3o/qcSrxwKB2Mao9MdYmbdlGKK1N5JjJzSUmzS4xa3KyYUZ3HTDDhUDqRG/IP9+PBfMUGzyXh8CFcRpXxdtt2x4xK0SCJUEBuwfU8DEYBHAGii5hQdCvfm7vTgnmrMi4sEFz+0jzptUMwgk="
+                },
+                body:JSON.stringify({
+                    phoneNumber:document.getElementById("phone").value,
+                    amount:Number(document.getElementById("amount").value),
+                    currency:"TZS",
+                    reference:"TEST_"+Date.now(),
+                    description:"Collection test"
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        document.getElementById("status").innerText = "Completed";
+        document.getElementById("result").textContent =
+            JSON.stringify(data,null,2);
+
+    }catch(error){
+
+        document.getElementById("status").innerText = "Failed";
+        document.getElementById("result").textContent =
+            error.toString();
+
+    }
+}
+</script>
+
+</body>
+</html>
